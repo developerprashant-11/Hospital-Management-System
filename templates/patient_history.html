@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Treatment History</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f2f4f8;
+      color: #333;
+    }
+
+    header {
+      background: #0066cc;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    main {
+      padding: 2rem;
+    }
+
+    h1, h2 {
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .label {
+      font-weight: bold;
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+
+    .value {
+      margin-left: 8px;
+    }
+
+    .pill {
+      background: #e6f0ff;
+      color: #003366;
+      padding: 6px 12px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      display: inline-block;
+      margin-right: 10px;
+    }
+
+    .pill-status-completed {
+      background: #d4f8d4; /* light green */
+      color: #225522;
+    }
+
+    .pill-status-missed {
+      background: #ffd6d6; /* light red */
+      color: #661111;
+    }
+
+    .pill-status-cancelled {
+      background: #ffe9bf; /* light orange */
+      color: #664411;
+    }
+
+    .pill-status-booked {
+      background: #e6f0ff; /* light blue */
+      color: #003366;
+    }
+
+    .empty-message {
+      margin-top: 1rem;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>My Treatment History</h2>
+  <a href="/userdashboard">← Back to Dashboard</a>
+</header>
+
+<main>
+  {% if history %}
+    {% for appt in history %}
+      <div class="card">
+        <!-- Top pills: date, time, doctor, status -->
+        <div style="margin-bottom:10px;">
+          <span class="pill">
+            {{ appt.slot.date.strftime('%Y-%m-%d') }}
+          </span>
+          <span class="pill">
+            {{ appt.slot.time.strftime('%H:%M') }}
+          </span>
+          <span class="pill">
+            Dr. {{ appt.doctor.name }}
+          </span>
+
+          {# Status pill with color depending on status #}
+          {% set st = appt.status.lower() %}
+          <span class="pill
+                       {% if st == 'completed' %}pill-status-completed
+                       {% elif st == 'missed' %}pill-status-missed
+                       {% elif st == 'cancelled' %}pill-status-cancelled
+                       {% else %}pill-status-booked
+                       {% endif %}">
+            {{ appt.status.title() }}
+          </span>
+        </div>
+
+        <!-- Details -->
+        <div>
+          <div class="label">Diagnosis:</div>
+          <div class="value">
+            {{ appt.diagnosis or "No diagnosis added" }}
+          </div>
+
+          <div class="label">Prescription:</div>
+          <div class="value">
+            {{ appt.prescription or "No prescription added" }}
+          </div>
+
+          <div class="label">Notes:</div>
+          <div class="value">
+            {{ appt.notes or "No notes available" }}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  
+  {% else %}
+    <p class="empty-message">
+      No past appointments to show yet.
+    </p>
+  {% endif %}
+</main>
+
+</body>
+</html>
